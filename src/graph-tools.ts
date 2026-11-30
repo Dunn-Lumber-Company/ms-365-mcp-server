@@ -33,6 +33,7 @@ import { buildBM25Index, scoreQuery, tokenize, type BM25Index } from './lib/bm25
 import { isDestructiveOperation } from './lib/destructive-ops.js';
 import {
   CONFIRM_PARAM_DESCRIPTION,
+  IF_MATCH_PARAM_DESCRIPTION,
   DEFAULT_MAX_PAGES,
   EXPAND_EXTENDED_PROPERTIES_PARAM_DESCRIPTION,
   getAcceptParamDescription,
@@ -114,6 +115,10 @@ interface EndpointConfig {
   skipEncoding?: string[]; // Parameter names that should NOT be URL-encoded (for function-style API calls)
   contentType?: string;
   acceptType?: string; // Custom Accept header for endpoints returning non-JSON content (e.g., text/vtt)
+  // Adds an optional `If-Match` param sent as the If-Match header, for optimistic concurrency
+  // (Graph answers 412 when the ETag no longer matches). For endpoints whose OpenAPI entry
+  // declares no If-Match header of its own.
+  supportsIfMatch?: boolean;
   // A file download. With MS365_MCP_BLOB_OUTPUT on, the tool answers a short JSON text block
   // plus an MCP blob resource (capped by MS365_MCP_BLOB_MAX_BYTES); it takes an optional fileName.
   blobOutput?: boolean;
@@ -2924,6 +2929,12 @@ async function executeGraphTool(
         // the generated client's parameter list, so it lands here rather than in the
         // 'Header' case above.
         headers['Accept'] = `${paramValue}`;
+      } else if (paramName.toLowerCase() === 'if-match' && config?.supportsIfMatch) {
+        // The synthetic If-Match param added for supportsIfMatch endpoints; like Accept
+        // above it has no entry in the generated client's parameter list.
+        if (paramValue !== '' && paramValue != null) {
+          headers['If-Match'] = `${paramValue}`;
+        }
       } else if (isOdataParam) {
         // Fallback: OData param recognised by name but absent from generated client's parameter
         // list — forward it as a query param rather than silently dropping it.
@@ -3591,6 +3602,10 @@ function registerGraphToolWithMcp(
       .string()
       .optional()
       .describe(getAcceptParamDescription(endpointConfig.acceptType));
+  }
+
+  if (endpointConfig?.supportsIfMatch && paramSchema['If-Match'] === undefined) {
+    paramSchema['If-Match'] = z.string().optional().describe(IF_MATCH_PARAM_DESCRIPTION);
   }
 
   if (endpointConfig?.blobOutput && paramSchema['fileName'] === undefined) {
