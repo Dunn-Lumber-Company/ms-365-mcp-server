@@ -2407,7 +2407,8 @@
     "presets": ["work"],
     "workScopes": [["Sites.ReadWrite.All"], ["Sites.Selected"]],
     "appScopes": [["Sites.ReadWrite.All"], ["Sites.Selected"]],
-    "llmTip": "Updates fields on an existing list item. Body: { fields: { ColumnName: 'new value' } }. Send only the fields you want to change. Use $expand=fields on get-sharepoint-site-list-item to see current values first."
+    "llmTip": "Updates fields on an existing list item. Body: { fields: { ColumnName: 'new value' } }. Send only the fields you want to change. Use $expand=fields on get-sharepoint-site-list-item to see current values first. To claim a lock row, pass the item's ETag (@odata.etag from get-sharepoint-site-list-item or list-sharepoint-site-list-items) as If-Match; a 412 means another writer changed the row first.",
+    "supportsIfMatch": true
   },
   {
     "pathPattern": "/sites/{site-id}/lists/{list-id}/items/{listItem-id}",

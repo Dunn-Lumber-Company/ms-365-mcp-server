@@ -106,3 +106,18 @@
 ^list-todo-checklist-items$
 ^create-todo-checklist-item$
 ^update-todo-checklist-item$
+
+# ---------- B4. GAP: SharePoint lists (run state / index for skills) ----------
+# Writes need Sites.ReadWrite.All or Sites.Selected (granted per site).
+# update-sharepoint-list-item takes If-Match for optimistic lock claims.
+^get-sharepoint-site-by-path$
+^list-sharepoint-site-lists$
+^get-sharepoint-site-list$
+^list-sharepoint-site-list-items$
+^get-sharepoint-site-list-item$
+^create-sharepoint-list-item$
+^update-sharepoint-list-item$
+^delete-sharepoint-list-item$
+
+# ---------- B5. GAP: Teams channel thread replies (read) ----------
+^list-channel-message-replies$

@@ -11,6 +11,7 @@ import {
   getFetchAllPagesParamDescription,
   getAccountParamDescription,
   CONFIRM_PARAM_DESCRIPTION,
+  IF_MATCH_PARAM_DESCRIPTION,
   TIMEZONE_PARAM_DESCRIPTION,
   EXPAND_EXTENDED_PROPERTIES_PARAM_DESCRIPTION,
   getAcceptParamDescription,
@@ -31,6 +32,7 @@ export interface ToolSchemaConfig extends DestructiveCheckConfig, QueryParamConf
   supportsTimezone?: boolean;
   supportsExpandExtendedProperties?: boolean;
   acceptType?: string;
+  supportsIfMatch?: boolean;
   nameFilter?: boolean;
 }
 
@@ -248,6 +250,18 @@ export function describeToolSchema(
       in: 'Header',
       required: false,
       description: getAcceptParamDescription(config.acceptType),
+      schema: { type: 'string' },
+    });
+  }
+
+  // Mirrors registerGraphTools: supportsIfMatch endpoints get a synthetic, optional
+  // If-Match header param for optimistic concurrency.
+  if (config?.supportsIfMatch && !params.some((p) => p.name.toLowerCase() === 'if-match')) {
+    params.push({
+      name: 'If-Match',
+      in: 'Header',
+      required: false,
+      description: IF_MATCH_PARAM_DESCRIPTION,
       schema: { type: 'string' },
     });
   }

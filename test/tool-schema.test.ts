@@ -358,6 +358,17 @@ describe('describeToolSchema parity with registerGraphTools (discovery-mode drif
     expect(discovery?.description).toBe(expected);
   });
 
+  it('matches If-Match description exactly for an endpoint with supportsIfMatch', () => {
+    const entry = registry.get('update-sharepoint-list-item');
+    if (!entry) throw new Error('registry missing update-sharepoint-list-item');
+    const s = describeToolSchema(entry.tool, entry.config);
+    const discovery = s.parameters.find((p) => p.name === 'If-Match');
+    const expected = registeredDescription('update-sharepoint-list-item', 'If-Match');
+    expect(expected).toBeDefined();
+    expect(discovery?.in).toBe('Header');
+    expect(discovery?.description).toBe(expected);
+  });
+
   it('adds no Accept param to endpoints without a configured acceptType', () => {
     const s = schemaFor('list-mail-messages');
     expect(s.parameters.find((p) => p.name === 'Accept')).toBeUndefined();

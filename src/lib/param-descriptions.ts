@@ -153,6 +153,9 @@ export const CONFIRM_PARAM_DESCRIPTION =
   'Set to true only after the user has explicitly approved this action. ' +
   'When the gate is on, calls without confirm: true return { error: "confirmation_required" } without touching user data.';
 
+export const IF_MATCH_PARAM_DESCRIPTION =
+  'Optional ETag for optimistic concurrency, sent as the If-Match header. Pass the @odata.etag (or eTag) you last read for this item; Graph rejects the write with 412 Precondition Failed if the item changed since. Use it to claim a lock row safely: read the row, then update it with its ETag, and treat 412 as "someone else got there first". Omit to write unconditionally.';
+
 export const TIMEZONE_PARAM_DESCRIPTION =
   'IANA timezone name (e.g., "America/New_York", "Europe/London", "Asia/Tokyo") for calendar event times. If not specified, times are returned in UTC.';
 
